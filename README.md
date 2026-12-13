@@ -23,10 +23,26 @@ Monad is EVM-compatible, but silently importing Ethereum assumptions about block
 9. **Additional HFT Concepts & Footguns** — Multi-EOA sender pools, nonce ordering vs. FastLane bid ordering, mempool replacement rules, `2`-block fork-pinned recovery, `10 MON` reserve balance & EIP-7702 rules, historical state lookback limits, zero-RPC hot paths, and supported transaction types.
 10. **HFT Agent Pre-Flight & Code Review Checklist** & **Official References**.
 
+## Companion Guide: Elysium Execution Skills
+
+[`ELYSIUM_EXECUTION_SKILLS.md`](./ELYSIUM_EXECUTION_SKILLS.md) extends this repository with an execution-focused reference for **Elysium** (`chainId: 99901`), an **Arbitrum Orbit (`Nitro` / `ArbOS 61`)** Layer 2 operated with Conduit that settles optimistically to **HyperEVM** (`chainId: 999`), uses **native `HYPE`** for gas, and targets `~100 ms` blocks with **AnyTrust DAS**.
+
+### Contents Of `ELYSIUM_EXECUTION_SKILLS.md`
+
+1. **Quick Facts & Protocol Constants** — Chain ID `99901` (testnet `99801`), `~100 ms` blocks, `7 Mgas/s` sustained / `300 Mgas/s` peak execution, `0.5 gwei` min base fee, `2^50` header sentinel vs. `32M` tx limit, `24 KB` EIP-170 limit, AnyTrust DAS, `~15–25+ min` `"safe"`/`"finalized"` L1 batch lag vs. `"latest"`, EIP-7966 `eth_sendRawTransactionSync`, and canonical Elysium vs. HyperEVM addresses.
+2. **Transaction Ordering & Sequencer Mechanics** — Single-sequencer private intake (no public mempool, no PGA tip wars, no Timeboost express lane), delayed-`Inbox` censorship fallback, and latency-first submission hygiene.
+3. **Gas Accounting & HyperEVM L1 Data Fees** — Standard EVM unused-gas refunds (`receipt.gasUsed` billing, contrasting Monad), Arbitrum 2D gas (`gasUsedForL1 = 0x0` under normal DAS), and tail-risk calldata spikes under HyperEVM (`3 Mgas` / 1 s) fallback.
+4. **Smart Contract & DEX Engineering On Elysium** — Standard EIP-2929 / Cancun (`TSTORE`/`TLOAD`) opcode pricing, **Aero Slipstream** gotchas (Elysium slots `(6, 13, 14, 15)` vs. `stakedLiquidity` trap in slot `12`, 6-word `slot0()`, `int24` `getPool`, dynamic `fee()`, `unstakedFee = 0`), Uniswap v4 `PoolManager` flash-accounting delta netting, and swap sign normalization.
+5. **Cross-Layer Timing: Elysium vs. HyperEVM vs. HyperCore** — Comparing execution clocks across Elysium (`~100 ms`), HyperEVM (`1 s` / `60 s` dual blocks), and HyperCore (`~70–100 ms` CLOB with address request budgets), 1:1 native `HYPE` bridging, and roadmap HyperCore read/`ElysiumCoreWriter` caveats.
+6. **Hosted RPCs vs. Colocated Nitro Full Node & Sequencer Feed** — Benchmarked endpoint caps (`1,000` JSON-RPC batch, `10,000` `eth_getLogs`, archive from block `1`), `"latest"` vs. `"safe"`/`"finalized"` batch-burst lag, Nitro relay (`ws://127.0.0.1:9642`), isolated read/submit HTTP clients, and US-East vs. Tokyo colocation.
+7. **Real-Time State Ingestion & Execution Hygiene** — Canonical `(blockNumber, transactionIndex, logIndex)` ordering across 10-block/s timestamps, `logsBloom` + `eth_getBlockReceipts` guards, separating live `"latest"` reads from `"finalized"` archival state, multi-EOA lanes, local nonce hole reuse, and auto-burn on full range crossings.
+8. **HFT Pre-Flight & Code Review Checklist** & **Official & Verified References**.
+
 ## Repository Structure
 
 ```text
 .
 ├── README.md
-└── MONAD_EXECUTION_SKILLS.md
+├── MONAD_EXECUTION_SKILLS.md
+└── ELYSIUM_EXECUTION_SKILLS.md
 ```
